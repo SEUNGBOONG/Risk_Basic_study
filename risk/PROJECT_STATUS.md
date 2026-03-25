@@ -1,227 +1,446 @@
-# Risk Project Status
+# 📊 Risk Project Status (리스크 프로젝트 현황)
 
-## 1. Current Goal
+---
 
-This project is building a financial risk management backend that can:
+# 1️⃣ 현재 목표
 
-- calculate historical VaR and Expected Shortfall
-- analyze a portfolio with 1 to 5 assets
-- run stress tests under extreme scenarios
-- return per-asset guidance such as hold, take-profit, partial-sell, and stop-loss
-- summarize portfolio-level risk
+이 프로젝트는 다음 기능을 수행하는 금융 리스크 관리 백엔드 시스템을 구축하는 것이 목적이다:
 
-## 2. Implemented So Far
+* 히스토리컬 VaR 및 Expected Shortfall 계산
+* 최대 5개 자산으로 구성된 포트폴리오 분석
+* 극단적 시장 상황을 가정한 스트레스 테스트 수행
+* 자산별 투자 가이드 제공 (보유, 익절, 부분 매도, 손절)
+* 포트폴리오 전체 리스크 요약 제공
 
-### 2.1 Historical Risk Calculation
+---
 
-Implemented:
+# 2️⃣ 현재까지 구현된 기능
 
-- `POST /api/historical/var`
-- historical VaR calculation
-- historical Expected Shortfall calculation
+---
 
-Related files:
+## 2.1 히스토리컬 리스크 계산
 
-- `src/main/java/com/example/risk/historical/controller/HistoricalVaRController.java`
-- `src/main/java/com/example/risk/historical/domain/HistoricalVaR.java`
-- `src/main/java/com/example/risk/historical/domain/HistoricalES.java`
-- `src/main/java/com/example/risk/historical/service/RiskService.java`
+### ✔ 구현 내용
 
-### 2.2 Portfolio Advice API
+* POST /api/historical/var
+* Historical VaR 계산
+* Expected Shortfall (ES) 계산
 
-Implemented:
+### ✔ 관련 파일
 
-- `POST /api/historical/advice`
-- input of up to 5 assets
-- asset name, investment amount, current return rate, and historical returns input
-- portfolio summary response
-- per-asset feedback response
+* HistoricalVaRController.java
+* HistoricalVaR.java
+* HistoricalES.java
+* RiskService.java
 
-Request DTO:
+---
 
-- `PortfolioAdviceRequest`
+## 2.2 포트폴리오 투자 조언 API
 
-Response DTO:
+### ✔ 구현 내용
 
-- `PortfolioAdviceResponse`
+* POST /api/historical/advice
+* 최대 5개 자산 입력 가능
 
-Per-asset response includes:
+### ✔ 입력 데이터
 
-- weight
-- investment amount
-- current return rate
-- current profit/loss amount
-- VaR rate
-- Expected Shortfall rate
-- stop-loss guide rate
-- take-profit guide rate
-- risk level
-- action
-- feedback
+* 자산명
+* 투자금액
+* 현재 수익률
+* 과거 수익률
 
-Related files:
+### ✔ 응답 데이터 (자산별)
 
-- `src/main/java/com/example/risk/historical/dto/request/PortfolioAdviceRequest.java`
-- `src/main/java/com/example/risk/historical/dto/response/PortfolioAdviceResponse.java`
+* 비중 (weight)
+* 투자금액
+* 현재 수익률
+* 현재 손익 금액
+* VaR 비율
+* Expected Shortfall 비율
+* 손절 기준 (stop-loss)
+* 익절 기준 (take-profit)
+* 리스크 등급
+* 추천 액션
+* 피드백
 
-### 2.3 Stress Test API
+### ✔ 관련 파일
 
-Implemented:
+* PortfolioAdviceRequest.java
+* PortfolioAdviceResponse.java
 
-- `POST /api/historical/stress-test`
-- multiple stress scenarios in one request
-- per-asset shocked return and shocked PnL calculation
-- scenario-level total loss aggregation
-- worst scenario selection
+---
 
-Current preset scenarios:
+## 2.3 스트레스 테스트 API
 
-- `MARKET_CRASH_10`
-- `MARKET_CRASH_20`
-- `SEMICONDUCTOR_SHOCK`
-- `LIQUIDITY_FREEZE`
+### ✔ 구현 내용
 
-Related files:
+* POST /api/historical/stress-test
+* 여러 시나리오 동시 실행
+* 자산별 충격 수익률 및 손익 계산
+* 시나리오별 총 손실 집계
+* 최악 시나리오 자동 선택
 
-- `src/main/java/com/example/risk/historical/dto/request/StressTestRequest.java`
-- `src/main/java/com/example/risk/historical/dto/response/StressTestResponse.java`
-- `src/main/java/com/example/risk/historical/stress/StressTestAnalyzer.java`
-- `src/main/java/com/example/risk/historical/stress/StressScenarioFactory.java`
+### ✔ 기본 시나리오
 
-### 2.4 Advice Decision Rules
+* MARKET_CRASH_10 (시장 -10%)
+* MARKET_CRASH_20 (시장 -20%)
+* SEMICONDUCTOR_SHOCK (반도체 충격)
+* LIQUIDITY_FREEZE (유동성 경색)
 
-Implemented default rule set for:
+### ✔ 관련 파일
 
-- stop-loss guide calculation
-- take-profit guide calculation
-- risk level classification
-- action classification
-- feedback generation
-- portfolio opinion generation
+* StressTestRequest.java
+* StressTestResponse.java
+* StressTestAnalyzer.java
+* StressScenarioFactory.java
 
-Current action outputs:
+---
 
-- `CUT_LOSS`
-- `TAKE_PROFIT`
-- `PARTIAL_SELL`
-- `HOLD`
+## 2.4 투자 조언 판단 로직
 
-### 2.5 OCP and Object-Oriented Refactoring
+### ✔ 구현 내용
 
-Refactoring was applied so the code is more extensible.
+* 손절 기준 계산
+* 익절 기준 계산
+* 리스크 등급 분류
+* 액션 결정
+* 피드백 생성
+* 포트폴리오 전체 의견 생성
 
-Applied principles:
+### ✔ 액션 종류
 
-- separated risk model creation from service logic
-- separated advice calculation from orchestration
-- separated each decision rule into policy interfaces
-- separated portfolio opinion into ordered rule objects
-- separated stress scenarios into scenario strategy objects
+* CUT_LOSS (손절)
+* TAKE_PROFIT (익절)
+* PARTIAL_SELL (부분 매도)
+* HOLD (보유)
 
-This means new logic can be added with less modification of existing classes.
+---
 
-Examples:
+## 2.5 객체지향 설계 및 OCP 적용
 
-- new risk model can be added through `RiskModelProvider`
-- new stop-loss or take-profit logic can be added by replacing policy implementations
-- new portfolio opinion logic can be added by creating another `PortfolioOpinionRule`
-- new stress scenario can be added by implementing `StressScenario`
+### ✔ 적용 내용
 
-Key files:
+* Risk Model 생성 로직 분리
+* Advice 계산 로직 분리
+* Policy 기반 설계 적용
+* 포트폴리오 의견 Rule 객체 분리
+* 스트레스 시나리오 전략 패턴 적용
 
-- `src/main/java/com/example/risk/historical/service/RiskModelProvider.java`
-- `src/main/java/com/example/risk/historical/service/RiskModelFactory.java`
-- `src/main/java/com/example/risk/historical/advice/DefaultAssetAdvicePolicy.java`
-- `src/main/java/com/example/risk/historical/advice/PortfolioAdviceAnalyzer.java`
-- `src/main/java/com/example/risk/historical/advice/PortfolioOpinionResolver.java`
-- `src/main/java/com/example/risk/historical/stress/StressScenario.java`
-- `src/main/java/com/example/risk/historical/stress/StressTestAnalyzer.java`
+### ✔ 확장 가능 구조
 
-## 3. Tests Added
+* 새로운 리스크 모델 추가 가능
+* 새로운 손절/익절 정책 추가 가능
+* 새로운 포트폴리오 의견 규칙 추가 가능
+* 새로운 스트레스 시나리오 추가 가능
 
-Implemented tests for:
+### ✔ 주요 파일
 
-- portfolio advice summary calculation
-- stop-loss floor behavior
-- stress test worst scenario selection
+* RiskModelProvider.java
+* RiskModelFactory.java
+* DefaultAssetAdvicePolicy.java
+* PortfolioAdviceAnalyzer.java
+* PortfolioOpinionResolver.java
+* StressScenario.java
+* StressTestAnalyzer.java
 
-Test file:
+---
 
-- `src/test/java/com/example/risk/historical/service/RiskServiceTest.java`
+# 3️⃣ 테스트 현황
 
-Last checked state:
+### ✔ 테스트 내용
 
-- `./gradlew test` passed
+* 포트폴리오 요약 계산 검증
+* 손절 로직 최소값 검증
+* 스트레스 테스트 최악 시나리오 선택 검증
 
-## 4. What Is Still Missing
+### ✔ 테스트 파일
 
-### 4.1 User-Specific Risk Preference
+* RiskServiceTest.java
 
-Not implemented yet.
+### ✔ 상태
 
-Examples:
+./gradlew test → 성공
 
-- conservative
-- neutral
-- aggressive
+---
 
-This should affect:
+# 4️⃣ 미구현 기능
 
-- stop-loss guide
-- take-profit guide
-- action threshold
-- stress-test interpretation wording
+---
 
-### 4.2 Korean Feedback Text Cleanup
+## 4.1 사용자 리스크 성향
 
-Some advice-related text is still in English.
+### 📌 예시
 
-For product quality, this should be unified into Korean if the target users are Korean-speaking.
+* Conservative (보수형)
+* Neutral (중립형)
+* Aggressive (공격형)
 
-### 4.3 Real Market Data Integration
+### 📌 적용 대상
 
-Not implemented yet.
+* 손절 기준
+* 익절 기준
+* 액션 판단 기준
+* 스트레스 테스트 해석
 
-Currently the API expects historical return arrays or explicit stress test inputs from the user.
+---
 
-Later improvements may include:
+## 4.2 한국어 피드백 정리
 
-- stock code input
-- market data fetch
-- automatic return series generation
+* 일부 피드백이 영어 상태
+* 한국어로 통일 필요
 
-### 4.4 Custom Stress Scenario Input
+---
 
-Currently only preset scenarios are supported.
+## 4.3 시장 데이터 연동
 
-Later improvements may include:
+현재:
 
-- user-defined shock percent
-- sector-specific custom shocks
-- ticker-specific crash assumptions
+* 수익률 직접 입력 방식
 
-## 5. Recommended Next Step
+향후:
 
-The highest priority next feature is:
+* 종목 코드 입력
+* 시장 데이터 자동 조회
+* 수익률 자동 생성
 
-1. add user-specific risk profiles such as conservative, neutral, and aggressive
-2. support custom stress scenarios in addition to presets
-3. connect real market data or ticker-based return generation
+---
 
-## 6. Summary
+## 4.4 커스텀 스트레스 시나리오
 
-Implemented:
+현재:
 
-- historical VaR and ES calculation
-- portfolio advice API
-- stress test API
-- per-asset recommendation output
-- OCP-oriented refactoring
-- test coverage for core advice behavior and stress test behavior
+* 고정 시나리오만 지원
 
-Not yet implemented:
+향후:
 
-- user risk profile support
-- real market data integration
-- Korean feedback unification
-- custom stress scenario support
+* 사용자 정의 충격률 입력
+* 섹터별 충격 설정
+* 종목별 개별 충격 설정
+
+---
+
+# 5️⃣ 다음 개발 우선순위
+
+1. 사용자 리스크 성향 기능 추가
+2. 커스텀 스트레스 시나리오 지원
+3. 시장 데이터 연동
+
+---
+
+# 6️⃣ 전체 요약
+
+## ✔ 구현 완료
+
+* VaR / ES 계산
+* 포트폴리오 분석 API
+* 스트레스 테스트 API
+* 자산별 투자 추천
+* OOP 기반 확장 구조
+* 테스트 코드 작성 및 통과
+
+## ❗ 미완성
+
+* 사용자 성향 반영
+* 실시간 데이터 연동
+* 한국어 피드백 통일
+* 사용자 정의 시나리오
+
+---
+
+# 🔥 최종 평가
+
+이 프로젝트는 단순 학습용 수준을 넘어
+실제 금융 리스크 관리 시스템의 초기 구조를 갖춘 상태이다.
+# 📊 Risk API 테스트 세트 (실전용)
+
+---
+
+# 1️⃣ VaR 계산 API
+
+## 📌 Endpoint
+
+POST /api/historical/var
+
+---
+
+## 📥 Request
+
+```json
+{
+  "assets": [
+    {
+      "name": "SamsungElectronics",
+      "weight": 0.6,
+      "returns": [-0.021, -0.014, -0.008, 0.003, 0.011, -0.017, 0.006, 0.012, -0.009, 0.004, 0.007, -0.013, 0.015, -0.006, 0.002, 0.009, -0.011, 0.005, 0.008, -0.004]
+    },
+    {
+      "name": "SKHynix",
+      "weight": 0.4,
+      "returns": [-0.031, -0.022, -0.015, 0.008, 0.017, -0.025, 0.011, 0.019, -0.013, 0.007, 0.012, -0.018, 0.021, -0.009, 0.004, 0.013, -0.016, 0.008, 0.014, -0.006]
+    }
+  ],
+  "confidenceLevel": 0.95,
+  "modelType": "HISTORICAL",
+  "totalValue": 1500000
+}
+```
+
+---
+
+## 📤 Response (예시)
+
+```json
+{
+  "success": true,
+  "data": {
+    "varAmount": 42000
+  }
+}
+```
+
+👉 의미:
+**95% 신뢰수준에서 최대 약 4.2만원 손실 가능**
+
+---
+
+# 2️⃣ 스트레스 테스트 API
+
+## 📌 Endpoint
+
+POST /api/historical/stress-test
+
+---
+
+## 📥 Request
+
+```json
+{
+  "assets": [
+    {
+      "name": "SamsungElectronics",
+      "sector": "semiconductor",
+      "investmentAmount": 1000000,
+      "currentReturnRate": 0.10
+    },
+    {
+      "name": "KBFinancial",
+      "sector": "finance",
+      "investmentAmount": 500000,
+      "currentReturnRate": 0.03
+    }
+  ],
+  "scenarios": [
+    "MARKET_CRASH_10",
+    "SEMICONDUCTOR_SHOCK",
+    "LIQUIDITY_FREEZE"
+  ]
+}
+```
+
+---
+
+## 📤 Response (예시)
+
+```json
+{
+  "success": true,
+  "data": {
+    "scenarios": [
+      {
+        "scenario": "MARKET_CRASH_10",
+        "totalLoss": -150000
+      },
+      {
+        "scenario": "SEMICONDUCTOR_SHOCK",
+        "totalLoss": -200000
+      },
+      {
+        "scenario": "LIQUIDITY_FREEZE",
+        "totalLoss": -180000
+      }
+    ],
+    "worstScenario": "SEMICONDUCTOR_SHOCK"
+  }
+}
+```
+
+👉 의미:
+
+* 반도체 쇼크가 가장 위험
+* 최대 약 20만원 손실 가능
+
+---
+
+# 3️⃣ 포트폴리오 투자 조언 API
+
+## 📌 Endpoint
+
+POST /api/historical/advice
+
+---
+
+## 📥 Request
+
+```json
+{
+  "assets": [
+    {
+      "name": "SamsungElectronics",
+      "investmentAmount": 1000000,
+      "currentReturnRate": 0.12,
+      "returns": [-0.012, -0.009, -0.008, -0.006, -0.004, -0.003, -0.002, 0.001, 0.003, 0.004, 0.005, 0.006, 0.008, 0.009, 0.011, 0.012, 0.013, 0.015, 0.016, 0.018]
+    },
+    {
+      "name": "SKHynix",
+      "investmentAmount": 500000,
+      "currentReturnRate": -0.08,
+      "returns": [-0.11, -0.09, -0.08, -0.07, -0.06, -0.04, -0.03, -0.02, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.09, 0.10, 0.11, 0.12, 0.14]
+    }
+  ],
+  "confidenceLevel": 0.95
+}
+```
+
+---
+
+## 📤 Response (예시)
+
+```json
+{
+  "success": true,
+  "data": {
+    "portfolioSummary": {
+      "totalValue": 1500000,
+      "expectedLoss": 50000,
+      "riskLevel": "HIGH"
+    },
+    "assets": [
+      {
+        "name": "SamsungElectronics",
+        "action": "TAKE_PROFIT",
+        "feedback": "수익 구간이므로 일부 익절 권장"
+      },
+      {
+        "name": "SKHynix",
+        "action": "CUT_LOSS",
+        "feedback": "손실 구간이며 리스크 높음 → 손절 권장"
+      }
+    ]
+  }
+}
+```
+
+---
+
+# 🔥 한 줄 요약
+
+* VaR → 평상시 최대 손실
+* Stress → 위기 상황 손실
+* Advice → 실제 투자 행동 추천
+
+---
+
+# 🔥 포트폴리오용 한 문장
+
+이 시스템은
+**히스토리컬 기반 리스크 분석 + 스트레스 테스트 + 투자 의사결정 지원 기능을 통합한 금융 리스크 엔진이다.**
