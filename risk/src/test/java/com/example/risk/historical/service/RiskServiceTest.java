@@ -15,7 +15,16 @@ import com.example.risk.historical.advice.PortfolioProfitRule;
 import com.example.risk.historical.advice.PortfolioStableRule;
 import com.example.risk.historical.advice.RiskStatisticsCalculator;
 import com.example.risk.historical.dto.request.PortfolioAdviceRequest;
+import com.example.risk.historical.dto.request.StressScenarioType;
+import com.example.risk.historical.dto.request.StressTestRequest;
 import com.example.risk.historical.dto.response.PortfolioAdviceResponse;
+import com.example.risk.historical.dto.response.StressTestResponse;
+import com.example.risk.historical.stress.LiquidityFreezeScenario;
+import com.example.risk.historical.stress.MarketCrash10Scenario;
+import com.example.risk.historical.stress.MarketCrash20Scenario;
+import com.example.risk.historical.stress.SemiconductorShockScenario;
+import com.example.risk.historical.stress.StressScenarioFactory;
+import com.example.risk.historical.stress.StressTestAnalyzer;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -66,6 +75,27 @@ class RiskServiceTest {
         assertEquals(-0.15, response.assets().get(0).stopLossGuideRate());
     }
 
+    @Test
+    void analyzeStressTestReturnsWorstScenario() {
+        StressTestRequest request = new StressTestRequest();
+        ReflectionTestUtils.setField(request, "assets", List.of(
+                stressAsset("SamsungElectronics", "semiconductor", 1_000_000.0, 0.10),
+                stressAsset("KBFinancial", "finance", 500_000.0, 0.03)
+        ));
+        ReflectionTestUtils.setField(request, "scenarios", List.of(
+                StressScenarioType.MARKET_CRASH_10,
+                StressScenarioType.SEMICONDUCTOR_SHOCK,
+                StressScenarioType.LIQUIDITY_FREEZE
+        ));
+
+        StressTestResponse response = riskService.analyzeStressTest(request);
+
+        assertEquals(1_500_000.0, response.totalInvestment());
+        assertEquals("SEMICONDUCTOR_SHOCK", response.worstScenario().scenario());
+        assertEquals(3, response.scenarios().size());
+        assertTrue(response.worstScenario().totalLossAmount() >= response.scenarios().get(0).totalLossAmount());
+    }
+
     private PortfolioAdviceRequest.AssetAdviceDto asset(String name,
                                                         double investmentAmount,
                                                         double currentReturnRate,
@@ -105,6 +135,18 @@ class RiskServiceTest {
         };
     }
 
+    private StressTestRequest.StressAssetDto stressAsset(String name,
+                                                         String sector,
+                                                         double investmentAmount,
+                                                         double currentReturnRate) {
+        StressTestRequest.StressAssetDto asset = new StressTestRequest.StressAssetDto();
+        ReflectionTestUtils.setField(asset, "name", name);
+        ReflectionTestUtils.setField(asset, "sector", sector);
+        ReflectionTestUtils.setField(asset, "investmentAmount", investmentAmount);
+        ReflectionTestUtils.setField(asset, "currentReturnRate", currentReturnRate);
+        return asset;
+    }
+
     private RiskService createRiskService() {
         RiskModelFactory riskModelFactory = new RiskModelFactory(List.of(
                 new HistoricalVaRProvider(),
@@ -131,6 +173,13 @@ class RiskServiceTest {
                 riskStatisticsCalculator,
                 portfolioOpinionResolver
         );
-        return new RiskService(riskModelFactory, portfolioAdviceAnalyzer);
+        StressScenarioFactory stressScenarioFactory = new StressScenarioFactory(List.of(
+                new MarketCrash10Scenario(),
+                new MarketCrash20Scenario(),
+                new SemiconductorShockScenario(),
+                new LiquidityFreezeScenario()
+        ));
+        StressTestAnalyzer stressTestAnalyzer = new StressTestAnalyzer(stressScenarioFactory);
+        return new RiskService(riskModelFactory, portfolioAdviceAnalyzer, stressTestAnalyzer);
     }
 }
